@@ -47,8 +47,8 @@ def main(baseline, folder):
     for name, d in sorted(data.items(), key=lambda kv: statistics.mean(wer([r for r in kv[1].values() if r["set"] == s]) for s in sets)):
         by = {s: [r for r in d.values() if r["set"] == s] for s in sets}
         allrows = [r for s in sets for r in by[s]]
-        delta = "baseline"
         base = data.get(baseline)
+        delta = "baseline" if name == baseline else f"no {baseline} results"
         if name != baseline and base:
             diffs = []
             for _ in range(1000):
@@ -74,14 +74,14 @@ def main(baseline, folder):
     print("\nWorst clips by words dropped in a row-ish (deletions >= 6):")
     for name, d in data.items():
         for r in sorted(d.values(), key=lambda r: -r["sdi"][1])[:4]:
-            if r["sdi"][1] >= 6: print(f"[{name}] {r['id']} del={r['sdi'][1]}/{r['n']}\n   ref: {r['reference'][:400]}\n   got: {r['raw'][:400]}")
+            if r["sdi"][1] >= 6: print(f"[{name}] {r['id']} del={r['sdi'][1]}/{r['n']}\n   ref: …{r['reference'][-250:]}\n   got: …{r['raw'][-250:]}")
     print("\nPipeline output:")
     for name, d in data.items():
         for r in d.values():
             if r["set"] == "pipeline": print(f"[{name}] {r['id']} {r['cleanup']} {r.get('warning') or ''}\n   raw:  {r['raw'][:300]}\n   text: {r['text'][:300]}")
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         open(os.environ["GITHUB_STEP_SUMMARY"], "a").write(report + "\n")
-        print("::notice title=Speech benchmark::" + report.replace("%", "%25").replace("\n", "%0A"))
+        print(f"::notice title=Speech benchmark vs {baseline}::" + report.replace("%", "%25").replace("\n", "%0A"))
 
 
 if __name__ == "__main__": main(sys.argv[1], sys.argv[2])
