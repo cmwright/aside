@@ -10,7 +10,7 @@ Sets (selection is deterministic, so every engine and every run hears the same c
   accents   Irish/Scottish/Welsh/Northern English speakers
   pipeline  a few LibriSpeech/AMI clips, run with cleanup and the dictionary switched on
 """
-import io, json, math, pathlib, sys
+import io, json, math, os, pathlib, sys
 from collections import defaultdict
 
 import numpy as np
@@ -94,3 +94,7 @@ for config in ["irish_male", "scottish_female", "scottish_male", "welsh_female",
 for s in dict.fromkeys(m["set"] for m in manifest):
     ms = [m for m in manifest if m["set"] == s]
     print(s, len(ms), "clips", sum(len(m["text"].split()) for m in ms), "words")
+
+# Everything is on disk. Streaming `datasets` threads can abort a normal interpreter exit.
+sys.stdout.flush()
+os._exit(0)
