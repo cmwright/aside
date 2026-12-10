@@ -79,7 +79,7 @@ daily and offer the update.
 - `Trigger.swift` — hold vs double-tap state machine for Right Option (pure, tested).
 - `Recorder.swift` — AVAudioEngine capture to 16 kHz mono PCM; Parakeet transcribes
   the completed recording after release.
-- `LocalTranscriber.swift` — Parakeet v3 via FluidAudio. `AppleCleanup.swift` — Apple's
+- `LocalTranscriber.swift` — Parakeet Ultra via FluidAudio. `AppleCleanup.swift` — Apple's
   on-device model via FoundationModels with guided output and a similarity guard.
 - `DirectClient.swift`, `Providers.swift`, `APIKeyStore.swift` — OpenAI-compatible
   providers called directly; keys in the keychain.

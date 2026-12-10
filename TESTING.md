@@ -140,9 +140,9 @@ Then, in any of them:
 
 ## 7. On-device transcription (optional, 3 min plus a one-time download)
 
-1. Menu bar icon → Settings… → Transcription → Engine → **On this Mac (Parakeet v3)**.
-   The status line under it reads "Downloading / loading Parakeet v3…" then
-   "Parakeet v3 ready". The first time this downloads about 470 MB; if the model is
+1. Menu bar icon → Settings… → Transcription → Engine → **On this Mac (Parakeet Ultra)**.
+   The status line under it reads "Downloading / loading Parakeet Ultra…" then
+   "Parakeet Ultra ready". The first time this downloads about 630 MB; if the model is
    already cached (the test suite may have fetched it) it only compiles, about a minute.
 2. Hold Right Option and dictate. After release, Parakeet transcribes the completed
    recording, then the configured cleanup engine runs. If cleanup fails, the raw speech

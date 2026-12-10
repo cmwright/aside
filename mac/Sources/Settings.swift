@@ -269,7 +269,7 @@ enum TranscriptionMode: String, CaseIterable, Identifiable, Sendable, Codable {
 
     var title: String {
         switch self {
-        case .local: return "On this Mac (Parakeet v3)"
+        case .local: return "On this Mac (Parakeet Ultra)"
         case .direct: return "A provider, directly with your API key"
         case .cloud: return "The Worker (self-hosted backend)"
         }

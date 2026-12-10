@@ -45,11 +45,11 @@ one-time Beta App Review. Here is the whole path, with the text to paste.
 **Beta App Description:**
 
 > Aside is push-to-talk dictation. Tap the mic, speak, and the words are transcribed on
-> your iPhone by the Parakeet v3 model and tidied by Apple's on-device model, so nothing
+> your iPhone by the Parakeet Ultra model and tidied by Apple's on-device model, so nothing
 > leaves the phone unless you choose a provider yourself. The Aside keyboard dictates
 > straight into any app, and the Control Center control dictates to the clipboard.
 >
-> To try it: open Aside, let the one-time ~600 MB model download finish, tap Start
+> To try it: open Aside, let the one-time ~630 MB model download finish, tap Start
 > Session, then switch to any app, pick the Aside keyboard (Settings > General > Keyboard
 > > Keyboards > Add New Keyboard > Aside, and turn on Allow Full Access), and tap its
 > mic. Full Access is only used so the keyboard can hand the recording to the app.
@@ -86,7 +86,7 @@ one-time Beta App Review. Here is the whole path, with the text to paste.
 > returns the text.
 >
 > The app works with no account and no API key. Transcription runs on the device
-> (Parakeet v3, a ~600 MB one-time download shown with a progress bar on first launch;
+> (Parakeet Ultra, a ~630 MB one-time download shown with a progress bar on first launch;
 > please allow it to finish) and text cleanup uses Apple's on-device model on iOS 26.
 > Connecting a third-party provider with your own API key is optional.
 >

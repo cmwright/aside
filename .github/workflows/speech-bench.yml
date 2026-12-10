@@ -1,10 +1,10 @@
-# Real human speech through the Mac app's pipeline, one job per FluidAudio version. See speech-bench/README.md.
+# Real human speech through the Mac app's pipeline, one Mac job per matrix entry. See speech-bench/README.md.
 name: Speech benchmark
 on:
   workflow_dispatch:
   push:
     branches: ["claude/**"]
-    paths: ["speech-bench/**", ".github/workflows/speech-bench.yml", "mac/Sources/LocalTranscriber.swift", "mac/Sources/BenchEngines.swift", "mac/Tests/SpeechBenchTests.swift", "mac/project.yml", "mac/speech-bench.yml"]
+    paths: ["speech-bench/**", ".github/workflows/speech-bench.yml", "mac/Sources/LocalTranscriber.swift", "mac/Sources/BenchEngines.swift", "mac/Tests/SpeechBenchTests.swift", "mac/project.yml", "mac/speech-bench.yml", "ios/project.yml"]
 permissions:
   contents: read
 concurrency:
@@ -38,8 +38,9 @@ jobs:
       matrix:
         # Hosted Apple Silicon is scarce, so each job builds once and runs its engines in turn.
         include:
-          - { label: shipping, engines: production, fluidaudio: "" }
-          - { label: candidates, engines: "v3 ultra", fluidaudio: "0.18.6" }
+          - { label: shipping, engines: production, spec: project.yml }
+          # To compare other models, e.g.:
+          # - { label: candidates, engines: "v3 unified", spec: speech-bench.yml }
     name: bench ${{ matrix.label }}
     steps:
       - uses: actions/checkout@v5
@@ -56,13 +57,12 @@ jobs:
       - name: Build and run
         working-directory: mac
         env:
-          FLUIDAUDIO_VERSION: ${{ matrix.fluidaudio }}
           TEST_RUNNER_SPEECH_BENCH_CORPUS: ${{ github.workspace }}/corpus
           TEST_RUNNER_SPEECH_BENCH_OLLAMA_MODEL: llama3.2:3b
         run: |
           mkdir -p ../results
           cp Signing.xcconfig.example Signing.xcconfig
-          if [ -n "$FLUIDAUDIO_VERSION" ]; then xcodegen generate --spec speech-bench.yml; else xcodegen generate; fi
+          xcodegen generate --spec ${{ matrix.spec }}
           xcb() {
             xcodebuild -project Aside.xcodeproj -scheme Aside -configuration Debug \
               -destination 'platform=macOS,arch=arm64' -derivedDataPath build \
@@ -83,6 +83,33 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "results-${{ matrix.label }}", path: results, if-no-files-found: ignore }
+  # The rest of the app against the same speech library: Mac tests (including the ones that
+  # load the real model) and an unsigned iPhone build.
+  app:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)" && brew install -q xcodegen
+      - name: Mac tests
+        working-directory: mac
+        env: { TEST_RUNNER_VTT_LOCAL_ASR_TEST: "1" }
+        run: |
+          cp Signing.xcconfig.example Signing.xcconfig
+          xcodegen generate
+          xcodebuild -project Aside.xcodeproj -scheme Aside -destination 'platform=macOS,arch=arm64' -derivedDataPath build \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= test > test.log 2>&1 && ok=1 || ok=
+          grep -E "error:|^Whole clip|^Parakeet:|Executed [0-9]+ tests" test.log | cut -c1-600 | head -40
+          [ -n "$ok" ]
+      - name: iPhone build
+        if: always()
+        working-directory: ios
+        run: |
+          cp Signing.xcconfig.example Signing.xcconfig
+          xcodegen generate
+          xcodebuild -project Aside.xcodeproj -scheme Aside -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 || { grep -E "error:" build.log | sort -u | head -20; tail -20 build.log; exit 1; }
+          grep "BUILD SUCCEEDED" build.log
   score:
     needs: bench
     if: always()
@@ -93,4 +120,4 @@ jobs:
         with: { python-version: "3.12" }
       - uses: actions/download-artifact@v4
         with: { pattern: "results-*", path: results, merge-multiple: true }
-      - run: pip install -q whisper-normalizer && { python speech-bench/score.py shipping results; python speech-bench/score.py v3 results; }
+      - run: pip install -q whisper-normalizer && python speech-bench/score.py shipping results

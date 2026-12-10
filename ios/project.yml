@@ -12,7 +12,7 @@ packages:
   # CoreML and a binary framework, and a keyboard is killed above ~50 MB.
   FluidAudio:
     url: https://github.com/FluidInference/FluidAudio.git
-    exactVersion: "0.15.6"
+    exactVersion: "0.18.6"
 
 # Signing comes from Signing.xcconfig (git-ignored; see Signing.xcconfig.example).
 configFiles:

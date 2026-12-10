@@ -36,7 +36,7 @@ signing notes are in [`mac/README.md`](mac/README.md).
 
 | Stage | Options | Notes |
 | --- | --- | --- |
-| Speech to text | **On this Mac** (NVIDIA Parakeet v3 via [FluidAudio](https://github.com/FluidInference/FluidAudio)) · **A provider, directly** (Groq, Fireworks, OpenAI, or any OpenAI-compatible URL) · The Worker | Parakeet downloads about 470 MB once and transcribes the captured recording on the Neural Engine after you release the key. Audio never leaves the Mac. |
+| Speech to text | **On this Mac** ([Parakeet Ultra](https://huggingface.co/moondream/parakeet-ultra), based on NVIDIA Parakeet v3, via [FluidAudio](https://github.com/FluidInference/FluidAudio)) · **A provider, directly** (Groq, Fireworks, OpenAI, or any OpenAI-compatible URL) · The Worker | Parakeet downloads about 630 MB once and transcribes the captured recording on the Neural Engine after you release the key. Audio never leaves the Mac. |
 | Cleanup | **A provider, directly** (Cerebras, Groq, Fireworks, OpenAI, Ollama, or custom) · **Apple on-device model** (macOS 26 with Apple Intelligence on) · The Worker · None | Cleanup fixes punctuation and capitalization, drops fillers and false starts at the Medium level, and applies your dictionary. It is told never to add content or answer a question that appears in the transcript. |
 
 API keys go in Settings → Providers and are stored in your login keychain. The

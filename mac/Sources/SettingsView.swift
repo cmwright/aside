@@ -87,7 +87,7 @@ struct EnginesSettingsView: View {
                             Button("Download model") { localTranscriber.prepare() }
                         }
                     }
-                    Text("Audio never leaves this Mac. First use downloads about 600 MB. The transcript still goes to the backend for cleanup and dictionary replacements unless Cleanup is None and no entry has a replacement.")
+                    Text("Audio never leaves this Mac. First use downloads about 630 MB. The transcript still goes to the backend for cleanup and dictionary replacements unless Cleanup is None and no entry has a replacement.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)

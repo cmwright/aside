@@ -75,9 +75,9 @@ struct DictationRecord: Codable, Identifiable, Equatable, Sendable {
         switch engine {
         case .local:
             #if os(iOS)
-            return "Parakeet v3 (on this iPhone)"
+            return "Parakeet (on this iPhone)"
             #else
-            return "Parakeet v3 (on this Mac)"
+            return "Parakeet (on this Mac)"
             #endif
         case .direct: return "provider, direct"
         case .cloud: return "Worker"

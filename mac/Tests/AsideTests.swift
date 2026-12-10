@@ -423,7 +423,7 @@ final class AsideTests: XCTestCase {
     }
 
     /// Real model, real audio. Skipped unless VTT_LOCAL_ASR_TEST=1 because it downloads
-    /// ~600 MB on first run. Run once to prove the pipeline and warm the cache:
+    /// ~630 MB on first run. Run once to prove the pipeline and warm the cache:
     ///   TEST_RUNNER_VTT_LOCAL_ASR_TEST=1 xcodebuild ... test -only-testing:AsideTests/AsideTests/testParakeetTranscribesFixture
     @MainActor
     func testParakeetTranscribesFixture() async throws {

@@ -9,7 +9,7 @@ Last updated 2026-09-21.
 - Aside does not operate any server that receives your audio or your text. There are no
   accounts and no analytics.
 - With on-device engines selected, everything happens on your device: speech recognition runs on the Neural
-  Engine (the Parakeet v3 model), and text cleanup uses Apple's on-device model.
+  Engine (the Parakeet Ultra model), and text cleanup uses Apple's on-device model.
 - If you choose to connect a third-party provider with your own API key, your audio and
   transcripts are sent to that provider, under that provider's terms.
 - Your dictation history and dictionary stay on your device.
@@ -26,7 +26,7 @@ discarded immediately and never stored.
 
 Aside offers three ways to turn speech into text. You choose one in Settings.
 
-1. **On this device (the iPhone default).** The Parakeet v3 model is downloaded once from the
+1. **On this device (the iPhone default).** The Parakeet Ultra model is downloaded once from the
    FluidAudio project's public model hosting and runs entirely on your device. No audio
    leaves the device.
 2. **A provider, directly, with your API key.** Audio is sent from your device straight to

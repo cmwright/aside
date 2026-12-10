@@ -202,11 +202,11 @@ final class SessionController: ObservableObject {
             case .microphoneDenied:
                 return "Microphone access is off for Aside. Allow it in iPhone Settings."
             case .modelNotLoaded:
-                return "Parakeet v3 is not downloaded yet. It is about 600 MB, once."
+                return "Parakeet Ultra is not downloaded yet. It is about 630 MB, once."
             case .modelLoading:
-                return "Parakeet v3 is loading."
+                return "Parakeet Ultra is loading."
             case .modelFailed(let why):
-                return "Parakeet v3 failed to load: \(why)"
+                return "Parakeet Ultra failed to load: \(why)"
             case .speechProviderIncomplete:
                 return "The speech provider needs a model and a base URL."
             case .speechKeyMissing(let provider):
@@ -273,7 +273,7 @@ final class SessionController: ObservableObject {
                 // A cold launch from the keyboard or the control lands here while Parakeet
                 // is still loading. Rather than fail, start the session the moment it is
                 // ready; any command the extension left behind is then picked up as usual.
-                banner = "Starting a session as soon as Parakeet v3 finishes loading."
+                banner = "Starting a session as soon as Parakeet Ultra finishes loading."
                 afterModelLoads { [weak self] in self?.startSession() }
             } else {
                 phase = .failed(problem.message)
@@ -963,7 +963,7 @@ final class SessionController: ObservableObject {
 
     private func engineDescription(_ engine: TranscriptionMode) -> String {
         switch engine {
-        case .local: return "on this iPhone (Parakeet v3)"
+        case .local: return "on this iPhone (Parakeet Ultra)"
         case .direct: return settings.directSttEndpoint()?.label ?? "a provider, directly"
         case .cloud: return "Worker (not available on iPhone)"
         }

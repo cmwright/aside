@@ -2,8 +2,8 @@
 import FluidAudio
 import Foundation
 
-/// On-device speech-to-text with NVIDIA Parakeet TDT 0.6B v3 via FluidAudio (CoreML on the
-/// Neural Engine). The model (~600 MB) is downloaded from Hugging Face on first use and
+/// On-device speech-to-text with Parakeet Ultra (moondream's post-training of NVIDIA
+/// Parakeet TDT 0.6B v3) via FluidAudio (CoreML on the Neural Engine). The model (~630 MB) is downloaded from Hugging Face on first use and
 /// cached by FluidAudio under ~/Library/Application Support; after that it is offline.
 ///
 /// `transcribe(pcm16:)` runs the whole recording once the key is released. FluidAudio's
@@ -23,8 +23,8 @@ final class LocalTranscriber: ObservableObject {
         var label: String {
             switch self {
             case .notLoaded: return "Model not loaded"
-            case .loading: return "Downloading / loading Parakeet v3…"
-            case .ready: return "Parakeet v3 ready"
+            case .loading: return "Downloading / loading Parakeet Ultra…"
+            case .ready: return "Parakeet Ultra ready"
             case .failed(let message): return "Model failed: \(message)"
             }
         }
@@ -44,8 +44,8 @@ final class LocalTranscriber: ObservableObject {
         }
 
         var stage: Stage
-        /// 1-based index of the model file being fetched. Parakeet v3 ships as three CoreML
-        /// bundles (fused preprocessor+encoder, decoder, joint).
+        /// 1-based index of the model file being fetched. Parakeet Ultra ships as four CoreML
+        /// bundles (preprocessor, encoder, decoder, joint).
         var file: Int = 1
         /// Bytes received / bytes expected for the current file, 0...1. Only meaningful in
         /// the `.downloading` stage.
@@ -59,14 +59,14 @@ final class LocalTranscriber: ObservableObject {
         /// maximum seen tells us so and the divisor becomes 1.
         var downloadWeight: Double = 0.5
 
-        static let fileCount = 3
+        static let fileCount = 4
 
         var label: String {
             switch stage {
-            case .checking: return "Checking Parakeet v3 files…"
-            case .downloading: return "Downloading Parakeet v3, file \(file) of \(LoadProgress.fileCount): \(Int(downloadFraction * 100))%"
+            case .checking: return "Checking Parakeet Ultra files…"
+            case .downloading: return "Downloading Parakeet Ultra, file \(file) of \(LoadProgress.fileCount): \(Int(downloadFraction * 100))%"
             case .compiling: return "Compiling file \(file) of \(LoadProgress.fileCount) for the Neural Engine…"
-            case .loading(let name): return name.isEmpty ? "Loading Parakeet v3…" : "Loading \(name) onto the Neural Engine…"
+            case .loading(let name): return name.isEmpty ? "Loading Parakeet Ultra…" : "Loading \(name) onto the Neural Engine…"
             }
         }
     }
@@ -188,7 +188,7 @@ actor ParakeetEngine {
     private var models: AsrModels?
     private var manager: AsrManager?
 
-    init(version: AsrModelVersion = .v3) { self.version = version }
+    init(version: AsrModelVersion = .ultra) { self.version = version }
 
     /// Download (if needed) and load, reporting each step to the two handlers. They are
     /// called on FluidAudio's queues; the caller hops to the main actor.
@@ -201,7 +201,7 @@ actor ParakeetEngine {
         try await asr.loadModels(models)
         self.models = models
         manager = asr
-        Log.asr.info("Parakeet v3 loaded in \(Int(Date().timeIntervalSince(started) * 1000), privacy: .public) ms")
+        Log.asr.info("Parakeet Ultra loaded in \(Int(Date().timeIntervalSince(started) * 1000), privacy: .public) ms")
     }
 
     func transcribe(_ samples: [Float]) async throws -> String {

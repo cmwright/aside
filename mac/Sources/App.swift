@@ -675,7 +675,7 @@ final class AppController: ObservableObject {
         }
         let engineLabel: String
         switch engine {
-        case .local: engineLabel = "on this Mac (Parakeet v3)"
+        case .local: engineLabel = "on this Mac (Parakeet Ultra)"
         case .direct: engineLabel = "provider, direct"
         case .cloud: engineLabel = "cloud (Worker)"
         }
@@ -797,10 +797,10 @@ private struct MenuContent: View {
         case .direct: return "Engine: \(settings.directSttEndpoint()?.label ?? "direct provider (not configured)")"
         case .local:
             switch localTranscriber.state {
-            case .ready: return "Engine: on this Mac (Parakeet v3), ready"
-            case .loading: return "Engine: on this Mac (Parakeet v3), loading…"
-            case .notLoaded: return "Engine: on this Mac (Parakeet v3), not loaded"
-            case .failed: return "Engine: on this Mac (Parakeet v3), FAILED — see Settings"
+            case .ready: return "Engine: on this Mac (Parakeet Ultra), ready"
+            case .loading: return "Engine: on this Mac (Parakeet Ultra), loading…"
+            case .notLoaded: return "Engine: on this Mac (Parakeet Ultra), not loaded"
+            case .failed: return "Engine: on this Mac (Parakeet Ultra), FAILED — see Settings"
             }
         }
     }

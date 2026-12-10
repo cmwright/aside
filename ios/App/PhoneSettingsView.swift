@@ -14,7 +14,7 @@ struct PhoneSettingsView: View {
             Form {
                 Section {
                     Picker("Transcription", selection: $settings.transcriptionMode) {
-                        Text("On this iPhone (Parakeet v3)").tag(TranscriptionMode.local)
+                        Text("On this iPhone (Parakeet Ultra)").tag(TranscriptionMode.local)
                         Text("A provider, directly with your API key").tag(TranscriptionMode.direct)
                     }
                     if settings.transcriptionMode == .local {
@@ -37,7 +37,7 @@ struct PhoneSettingsView: View {
                     SectionHeader("Speech to text")
                 } footer: {
                     if settings.transcriptionMode == .local {
-                        Text("Runs offline on the Neural Engine after a one-time ~600 MB download.")
+                        Text("Runs offline on the Neural Engine after a one-time ~630 MB download.")
                     }
                 }
 
@@ -157,9 +157,9 @@ struct PhoneSettingsView: View {
 
     private var parakeetStatus: String {
         switch transcriber.state {
-        case .notLoaded: return "Model not downloaded yet (~600 MB, once)."
+        case .notLoaded: return "Model not downloaded yet (~630 MB, once)."
         case .loading: return transcriber.statusLine
-        case .ready: return "Parakeet v3 ready."
+        case .ready: return "Parakeet Ultra ready."
         case .failed(let message): return "Model failed: \(message)"
         }
     }

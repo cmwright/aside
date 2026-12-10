@@ -350,7 +350,7 @@ struct HomeView: View {
                         }
                         .buttonStyle(.bordered)
                     case .loadModel:
-                        Button(problem == .modelNotLoaded ? "Download Parakeet v3" : "Try Again") {
+                        Button(problem == .modelNotLoaded ? "Download Parakeet Ultra" : "Try Again") {
                             transcriber.prepare()
                         }
                         .buttonStyle(.bordered)
@@ -407,7 +407,7 @@ struct ModelLoadingView: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
                 if !isDownloading { ProgressView().controlSize(.small) }
-                Text(progress?.label ?? "Loading Parakeet v3…")
+                Text(progress?.label ?? "Loading Parakeet Ultra…")
                     .font(.footnote)
                     .foregroundStyle(Theme.text2)
                     .fixedSize(horizontal: false, vertical: true)

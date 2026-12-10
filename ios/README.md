@@ -8,7 +8,7 @@ the clipboard for you to paste wherever you like.
 An iOS keyboard extension **cannot use the microphone**. That has been true since iOS 8 and
 is still true in iOS 26, with or without Full Access. So the work is split:
 
-- the **app** owns the microphone, runs Parakeet v3 on the phone (or posts the audio to a
+- the **app** owns the microphone, runs Parakeet Ultra on the phone (or posts the audio to a
   provider you chose), runs cleanup on Apple's on-device model (or at a provider), and
   applies your dictionary;
 - the **keyboard** writes a one-line command into a shared App Group folder, waits for the
@@ -168,7 +168,7 @@ only so the keyboard can reach the app through the App Group.
 
 ## Settings
 
-- **Transcription** — *On this iPhone (Parakeet v3)*, the default, downloads a ~600 MB
+- **Transcription** — *On this iPhone (Parakeet Ultra)*, the default, downloads a ~630 MB
   CoreML model once (Home and Settings show the download as it happens, file by file)
   and then runs offline on the Neural Engine; *a provider, directly* posts the audio
   straight to any OpenAI-compatible service with your own API key (the key goes to the
