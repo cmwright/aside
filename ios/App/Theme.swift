@@ -163,12 +163,18 @@ struct MeterRing: View {
             let radius = size / 2 - 6
             let center = CGPoint(x: size / 2, y: size / 2)
             let lit = Int((CGFloat(max(0, min(1, level))) * CGFloat(MeterRing.segments)).rounded())
+            let step: Double = 360 / Double(MeterRing.segments)
             for i in 0..<MeterRing.segments {
-                let a0 = (-90 + Double(i) * 360 / Double(MeterRing.segments) + 1.6) * .pi / 180
-                let a1 = (-90 + Double(i + 1) * 360 / Double(MeterRing.segments) - 1.6) * .pi / 180
+                // Typed and in steps: as one expression it can time out the type checker.
+                let start: Double = -90 + Double(i) * step
+                let a0: Double = (start + 1.6) * Double.pi / 180
+                let a1: Double = (start + step - 1.6) * Double.pi / 180
+                let angles: [Double] = [a0, (a0 + a1) / 2, a1]
                 var path = Path()
-                for (n, a) in [a0, (a0 + a1) / 2, a1].enumerated() {
-                    let p = CGPoint(x: center.x + radius * cos(a), y: center.y + radius * sin(a))
+                for (n, a) in angles.enumerated() {
+                    let x: CGFloat = center.x + radius * CGFloat(cos(a))
+                    let y: CGFloat = center.y + radius * CGFloat(sin(a))
+                    let p = CGPoint(x: x, y: y)
                     if n == 0 { path.move(to: p) } else { path.addLine(to: p) }
                 }
                 let color: Color = live ? (i < lit ? Theme.live : Theme.liveDim) : Theme.line2

@@ -3,8 +3,8 @@ import FluidAudio
 import Foundation
 
 /// On-device speech-to-text with Parakeet Ultra (moondream's post-training of NVIDIA
-/// Parakeet TDT 0.6B v3) via FluidAudio (CoreML on the Neural Engine). The model (~630 MB) is downloaded from Hugging Face on first use and
-/// cached by FluidAudio under ~/Library/Application Support; after that it is offline.
+/// Parakeet TDT 0.6B v3) via FluidAudio (CoreML on the Neural Engine). The model
+/// (~630 MB) is downloaded from Hugging Face on first use and cached by FluidAudio under ~/Library/Application Support; after that it is offline.
 ///
 /// `transcribe(pcm16:)` runs the whole recording once the key is released. FluidAudio's
 /// sliding-window streaming engine is not used: fed a recording while the key was held, it
