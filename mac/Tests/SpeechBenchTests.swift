@@ -11,8 +11,11 @@ final class SpeechBenchTests: XCTestCase {
     private struct Row: Encodable {
         var id: String, set: String, reference: String, raw: String, text: String
         var seconds: Double, sttMs: Int, cleanupMs: Int
-        var cleanup: String, warning: String?, error: String?
-        var dictionaryHeard: Bool?, dictionaryApplied: Bool?
+        var cleanup: String
+        var warning: String? = nil
+        var error: String? = nil
+        var dictionaryHeard: Bool? = nil
+        var dictionaryApplied: Bool? = nil
     }
 
     @MainActor
@@ -32,7 +35,8 @@ final class SpeechBenchTests: XCTestCase {
         if engineName == "production" {
             // Exactly what the app does, including the model it ships with.
             LocalTranscriber.shared.prepare()
-            _ = try await LocalTranscriber.shared.transcribe(pcm16: Data(count: 32_000))
+            _ = try? await LocalTranscriber.shared.transcribe(pcm16: Data(count: 64_000))
+            XCTAssertEqual(LocalTranscriber.shared.state, .ready)
         } else {
             #if SPEECH_BENCH
             let transcribe = try await BenchEngines.make(engineName)
