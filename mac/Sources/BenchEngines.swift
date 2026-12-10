@@ -21,11 +21,11 @@ enum BenchEngines {
             let root = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
                 .appendingPathComponent("FluidAudio/Models", isDirectory: true)
             let repo = Repo.cohereTranscribe2NanoCoreml
-            try await ModelHub.download(repo, to: root, variant: "base")
+            try await ModelHub.download(repo, to: root)
             let directory = root.appendingPathComponent(repo.folderName, isDirectory: true)
             let models = try await CoherePipeline.loadModels(
                 encoderDir: directory, decoderDir: directory, vocabDir: directory,
-                model: .transcribe2Nano, wordTimestamps: false)
+                model: .transcribe2Nano)
             let pipeline = CoherePipeline()
             let clean = name.hasSuffix("-clean")
             return { samples in

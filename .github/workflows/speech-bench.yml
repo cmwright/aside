@@ -32,20 +32,14 @@ jobs:
   bench:
     needs: corpus
     runs-on: macos-15
-    timeout-minutes: 120
+    timeout-minutes: 240
     strategy:
       fail-fast: false
-      max-parallel: 3 # hosted Apple Silicon is scarce; a job not picked up in 15 min is dropped
       matrix:
+        # Hosted Apple Silicon is scarce, so each job builds once and runs its engines in turn.
         include:
-          - { label: shipping, engine: production, fluidaudio: "" }
-          - { label: v3, engine: v3, fluidaudio: "0.18.6" }
-          - { label: ultra, engine: ultra, fluidaudio: "0.18.6" }
-          - { label: v2, engine: v2, fluidaudio: "0.18.6" }
-          - { label: unified, engine: unified, fluidaudio: "0.18.6" }
-          - { label: cohere-nano, engine: cohere-nano, fluidaudio: "0.18.6" }
-          - { label: cohere-nano-clean, engine: cohere-nano-clean, fluidaudio: "0.18.6" }
-          - { label: bark3clean, engine: bark3clean, fluidaudio: "0.18.6" }
+          - { label: shipping, engines: production, fluidaudio: "" }
+          - { label: candidates, engines: "v3 ultra cohere-nano cohere-nano-clean unified v2 bark3clean", fluidaudio: "0.18.6" }
     name: bench ${{ matrix.label }}
     steps:
       - uses: actions/checkout@v5
@@ -64,22 +58,31 @@ jobs:
         env:
           FLUIDAUDIO_VERSION: ${{ matrix.fluidaudio }}
           TEST_RUNNER_SPEECH_BENCH_CORPUS: ${{ github.workspace }}/corpus
-          TEST_RUNNER_SPEECH_BENCH_OUT: ${{ github.workspace }}/${{ matrix.label }}.jsonl
-          TEST_RUNNER_SPEECH_BENCH_ENGINE: ${{ matrix.engine }}
           TEST_RUNNER_SPEECH_BENCH_OLLAMA_MODEL: llama3.2:3b
         run: |
+          mkdir -p ../results
           cp Signing.xcconfig.example Signing.xcconfig
           if [ -n "$FLUIDAUDIO_VERSION" ]; then xcodegen generate --spec speech-bench.yml; else xcodegen generate; fi
-          set -o pipefail
-          xcodebuild -project Aside.xcodeproj -scheme Aside -configuration Debug \
-            -destination 'platform=macOS,arch=arm64' -derivedDataPath build \
-            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= SWIFT_OPTIMIZATION_LEVEL=-O \
-            -only-testing:AsideTests/SpeechBenchTests test > xcodebuild.log 2>&1 \
-            || { grep -E "error:|BENCH|failed|Fatal" xcodebuild.log | sort -u | head -15 | sed 's/^/::error::/'; tail -60 xcodebuild.log; exit 1; }
-          grep BENCH xcodebuild.log
+          xcb() {
+            xcodebuild -project Aside.xcodeproj -scheme Aside -configuration Debug \
+              -destination 'platform=macOS,arch=arm64' -derivedDataPath build \
+              CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= SWIFT_OPTIMIZATION_LEVEL=-O "$@"
+          }
+          xcb build-for-testing > build.log 2>&1 || { grep -E "\.swift:[0-9]+:[0-9]+: error:" build.log | sort -u | sed 's/^/::error::/'; tail -30 build.log; exit 1; }
+          failed=0
+          for engine in ${{ matrix.engines }}; do
+            label=$engine; [ "$engine" = production ] && label=shipping
+            export TEST_RUNNER_SPEECH_BENCH_ENGINE=$engine TEST_RUNNER_SPEECH_BENCH_OUT="$GITHUB_WORKSPACE/results/$label.jsonl"
+            echo "== $label $(date +%T)"
+            xcb test-without-building -only-testing:AsideTests/SpeechBenchTests > "$label.log" 2>&1 \
+              || { failed=1; echo "::error::$label failed"; grep -E "error:|Fatal|crash" "$label.log" | cut -c1-500 | head -10; }
+            grep BENCH "$label.log" || true
+            wc -l "../results/$label.jsonl" || true
+          done
+          exit $failed
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: "results-${{ matrix.label }}", path: "${{ matrix.label }}.jsonl", if-no-files-found: ignore }
+        with: { name: "results-${{ matrix.label }}", path: results, if-no-files-found: ignore }
   score:
     needs: bench
     if: always()
