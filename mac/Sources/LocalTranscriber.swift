@@ -184,16 +184,19 @@ enum LocalTranscriberError: LocalizedError {
 
 /// Owns the FluidAudio models so their non-Sendable state never crosses an isolation boundary.
 actor ParakeetEngine {
+    private let version: AsrModelVersion
     private var models: AsrModels?
     private var manager: AsrManager?
+
+    init(version: AsrModelVersion = .v3) { self.version = version }
 
     /// Download (if needed) and load, reporting each step to the two handlers. They are
     /// called on FluidAudio's queues; the caller hops to the main actor.
     func load(onDownload: @escaping ProgressHandler, onLoad: @escaping ProgressHandler) async throws {
         if manager != nil { return }
         let started = Date()
-        let directory = try await AsrModels.download(version: .v3, progressHandler: onDownload)
-        let models = try await AsrModels.load(from: directory, version: .v3, progressHandler: onLoad)
+        let directory = try await AsrModels.download(version: version, progressHandler: onDownload)
+        let models = try await AsrModels.load(from: directory, version: version, progressHandler: onLoad)
         let asr = AsrManager(config: .default)
         try await asr.loadModels(models)
         self.models = models
